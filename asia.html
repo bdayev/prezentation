@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ասիա — Աշխարհագրական ակնարկ</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans Armenian', sans-serif;
+    background: #e9eef2;
+    color: #172b3a;
+    line-height: 1.65;
+}
+
+.page {
+    width: 100%;
+    max-width: 1100px;
+    min-height: 780px;
+    margin: 30px auto;
+    padding: 55px 65px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.topline {
+    height: 7px;
+    background: linear-gradient(90deg, #087e8b, #20b2aa, #d7a84b);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+.author {
+    color: #087e8b;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    color: #b18a3d;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 76px;
+    line-height: 1.1;
+    font-weight: 900;
+    color: #102b40;
+    letter-spacing: -3px;
+}
+
+h2 {
+    font-size: 34px;
+    color: #102b40;
+    margin-bottom: 22px;
+    line-height: 1.3;
+}
+
+h3 {
+    font-size: 19px;
+    color: #087e8b;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #607887;
+    font-size: 23px;
+    margin-top: 12px;
+    font-weight: 500;
+}
+
+.intro {
+    margin-top: 30px;
+    font-size: 17px;
+    color: #526675;
+    max-width: 700px;
+}
+
+.hero {
+    margin-top: 40px;
+    padding: 35px;
+    background: linear-gradient(120deg, #eaf5f5, #f5f4ec);
+    border-radius: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.stat {
+    background: #fff;
+    border: 1px solid #e2e9eb;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.stat strong {
+    display: block;
+    color: #087e8b;
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.stat span {
+    color: #667987;
+    font-size: 13px;
+}
+
+.map {
+    margin-top: 25px;
+    background: #f3f6f7;
+    padding: 15px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.map img {
+    width: 100%;
+    max-height: 390px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.map-caption {
+    font-size: 12px;
+    color: #758793;
+    margin-top: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+    margin-top: 20px;
+}
+
+.card {
+    background: #f4f7f8;
+    border-radius: 15px;
+    padding: 20px;
+    border-left: 4px solid #0d8990;
+}
+
+.card p {
+    color: #536775;
+    font-size: 14px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.section-label {
+    color: #b18a3d;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.highlight {
+    background: #eaf5f3;
+    border-radius: 15px;
+    padding: 23px;
+    margin-top: 20px;
+}
+
+.highlight strong {
+    color: #087e8b;
+}
+
+ul {
+    padding-left: 20px;
+    color: #536775;
+    font-size: 14px;
+}
+
+li {
+    margin-bottom: 7px;
+}
+
+.footer {
+    position: absolute;
+    bottom: 22px;
+    left: 65px;
+    right: 65px;
+    display: flex;
+    justify-content: space-between;
+    color: #9aa8af;
+    font-size: 12px;
+    border-top: 1px solid #e8edef;
+    padding-top: 10px;
+}
+
+.page-number {
+    color: #087e8b;
+    font-weight: 800;
+}
+
+@media (max-width: 700px) {
+    .page {
+        margin: 10px auto;
+        padding: 35px 22px 65px;
+        border-radius: 0;
+    }
+
+    h1 {
+        font-size: 55px;
+    }
+
+    h2 {
+        font-size: 27px;
+    }
+
+    .stats, .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .footer {
+        left: 22px;
+        right: 22px;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+    }
+
+    .page {
+        width: 100%;
+        max-width: none;
+        min-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+    }
+
+    .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ԷՋ 1 -->
+
+<section class="page">
+<div class="topline"></div>
+
+<div class="author">ՊԱՏՐԱՍՏԵՑ՝ ՄԱԿԻՉ ԿԱՐԱՊԵՏՅԱՆ</div>
+
+<div class="eyebrow">ԱՇԽԱՐՀԱԳՐՈՒԹՅՈՒՆ</div>
+
+<h1>ԱՍԻԱ</h1>
+<div class="subtitle">Ընդհանուր աշխարհագրական ակնարկ</div>
+
+<div class="intro">
+Ասիան աշխարհի ամենամեծ և ամենաբազմազան աշխարհամասերից մեկն է։
+Այն աչքի է ընկնում իր հսկայական տարածքով, բազմազան բնությամբ,
+բարձր լեռներով, խոշոր գետերով և հարուստ մշակութային ժառանգությամբ։
+</div>
+
+<div class="hero">
+    <div class="section-label">ԱՇԽԱՐՀԱՄԱՍԻ ՄԱՍԻՆ</div>
+    <h2>Ասիան՝ աշխարհի հսկան</h2>
+    <p>
+    Ասիան զբաղեցնում է Եվրասիա աշխարհամասի արևելյան և մեծ մասը։
+    Այն հյուսիսից սահմանակից է Հյուսիսային սառուցյալ օվկիանոսին,
+    արևելքից՝ Խաղաղ օվկիանոսին, իսկ հարավից՝ Հնդկական օվկիանոսին։
+    </p>
+
+    <div class="stats">
+        <div class="stat">
+            <strong>≈ 44.6 մլն</strong>
+            <span>քառ. կմ տարածք</span>
+        </div>
+        <div class="stat">
+            <strong>≈ 60%</strong>
+            <span>աշխարհի բնակչության բաժինը</span>
+        </div>
+        <div class="stat">
+            <strong>Ամենամեծը</strong>
+            <span>աշխարհի աշխարհամասերից</span>
+        </div>
+    </div>
+</div>
+
+<div class="map">
+    <img
+      src="https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_Asia.svg"
+      alt="Ասիայի քաղաքական քարտեզ"
+      onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Asia_whole.svg';"
+    >
+    <div class="map-caption">
+        Ասիայի քաղաքական քարտեզ․ Wikimedia Commons
+    </div>
+</div>
+
+<div class="footer">
+    <span>ԱՍԻԱ · ԱՇԽԱՐՀԱԳՐԱԿԱՆ ԱԿՆԱՐԿ</span>
+    <span class="page-number">01 / 03</span>
+</div>
+</section>
+
+
+<!-- ԷՋ 2 -->
+
+<section class="page">
+<div class="topline"></div>
+
+<div class="section-label">ԲՆԱԿԱՆ ԱՇԽԱՐՀԱԳՐՈՒԹՅՈՒՆ</div>
+<h2>Ռելիեֆը, լեռները և կլիման</h2>
+
+<p style="color:#536775; font-size:15px;">
+Ասիայի բնությունը շատ բազմազան է․ այստեղ կան աշխարհի ամենաբարձր
+լեռնագագաթները, ընդարձակ հարթավայրեր, անապատներ և խոշոր գետեր։
+</p>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Լեռնային համակարգեր</h3>
+        <p>
+        Ասիայում են գտնվում Հիմալայները, Կարակորումը, Հինդուկուշը,
+        Տյան Շանը և Ալթայը։ Հիմալայներում է գտնվում Էվերեստը՝
+        Երկրի ամենաբարձր լեռնագագաթը՝ մոտ 8849 մ բարձրությամբ։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Հարթավայրեր և սարահարթեր</h3>
+        <p>
+        Խոշոր հարթավայրերից են Արևմտասիբիրյան հարթավայրը,
+        Հնդկաչինական և Չինական դաշտավայրերը։
+        Տիբեթի սարահարթը համարվում է աշխարհի ամենաբարձրադիր
+        ընդարձակ սարահարթերից մեկը։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Անապատներ</h3>
+        <p>
+        Ասիայում տարածված են Գոբի, Արաբական և Տակլամական անապատները։
+        Դրանք տարբերվում են իրենց կլիմայական պայմաններով,
+        բուսականությամբ և կենդանական աշխարհով։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Գետեր և լճեր</h3>
+        <p>
+        Խոշոր գետերից են Յանցզին, Հուանհեն, Մեկոնգը,
+        Գանգեսը, Ինդոսը և Օբը։
+        Բայկալը աշխարհի ամենախոր քաղցրահամ լիճն է։
+        </p>
+    </div>
+
+    <div class="card full">
+        <h3>Կլիմայական գոտիներ</h3>
+        <p>
+        Ասիան ընդգրկում է գրեթե բոլոր կլիմայական գոտիները՝
+        արկտիկականից մինչև հասարակածային։
+        Հյուսիսում ձմեռները շատ ցուրտ են, կենտրոնական շրջաններում
+        տարածված է չոր ցամաքային կլիման, իսկ հարավում՝
+        տաք և խոնավ արևադարձային ու մերձհասարակածային կլիման։
+        </p>
+    </div>
+
+</div>
+
+<div class="highlight">
+    <h3>Հետաքրքիր փաստ</h3>
+    <p>
+    <strong>Էվերեստը</strong> գտնվում է Հիմալայներում՝ Նեպալի և Չինաստանի
+    սահմանային հատվածում։ Նրա բարձրությունը ծովի մակարդակից
+    մոտ 8849 մետր է։
+    </p>
+</div>
+
+<div class="footer">
+    <span>ԱՍԻԱ · ԲՆԱԿԱՆ ԱՇԽԱՐՀԱԳՐՈՒԹՅՈՒՆ</span>
+    <span class="page-number">02 / 03</span>
+</div>
+</section>
+
+
+<!-- ԷՋ 3 -->
+
+<section class="page">
+<div class="topline"></div>
+
+<div class="section-label">ՏԱՐԱԾԱՇՐՋԱՆՆԵՐ ԵՎ ՏՆՏԵՍՈՒԹՅՈՒՆ</div>
+<h2>Ասիայի երկրները և Հայաստանը</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Արևելյան Ասիա</h3>
+        <p>
+        Այս տարածաշրջանում են Չինաստանը, Ճապոնիան,
+        Հարավային Կորեան, Հյուսիսային Կորեան և Մոնղոլիան։
+        Այն առանձնանում է արդյունաբերության և տեխնոլոգիաների
+        բարձր զարգացվածությամբ։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Հարավային Ասիա</h3>
+        <p>
+        Ներառում է Հնդկաստանը, Պակիստանը, Բանգլադեշը,
+        Նեպալը, Բութանը, Շրի Լանկան և Մալդիվները։
+        Տարածաշրջանն ունի մեծ բնակչություն և բազմազան բնություն։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Հարավարևելյան Ասիա</h3>
+        <p>
+        Այստեղ են Թաիլանդը, Վիետնամը, Ինդոնեզիան,
+        Ֆիլիպինները, Մալայզիան և այլ երկրներ։
+        Տարածաշրջանը հայտնի է արևադարձային կլիմայով
+        և ծովային առևտրով։
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Արևմտյան և Կենտրոնական Ասիա</h3>
+        <p>
+        Արևմտյան Ասիայում են Հայաստանը, Վրաստանը,
+        Իրանը, Թուրքիան և արաբական մի շարք երկրներ։
+        Կենտրոնական Ասիայի երկրներից են Ղազախստանը,
+        Ուզբեկստանը, Ղրղզստանը, Տաջիկստանը և Թուրքմենստանը։
+        </p>
+    </div>
+
+</div>
+
+<div class="highlight">
+    <div class="section-label">ՄԵԾ ՏՆՏԵՍՈՒԹՅՈՒՆՆԵՐ</div>
+    <h3>Տնտեսական զարգացում</h3>
+    <p>
+    Ասիայում են գտնվում աշխարհի խոշոր տնտեսություններից մի քանիսը։
+    Չինաստանը, Ճապոնիան, Հնդկաստանը և Հարավային Կորեան
+    կարևոր դեր ունեն համաշխարհային արդյունաբերության,
+    առևտրի և տեխնոլոգիաների զարգացման մեջ։
+    </p>
+</div>
+
+<div class="hero" style="margin-top:22px;">
+    <div class="section-label">ՀԱՅԱՍՏԱՆԸ ԱՍԻԱՅՈՒՄ</div>
+    <h2 style="font-size:28px;">Հայաստան</h2>
+
+    <p style="color:#536775; font-size:14px;">
+    Հայաստանը գտնվում է Հարավային Կովկասում՝ Արևմտյան Ասիայի
+    և Եվրոպայի սահմանագոտում։ Այն դեպի ծով ելք չունեցող
+    լեռնային երկիր է։
+    </p>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Մայրաքաղաք</h3>
+            <p>Երևան</p>
+        </div>
+
+        <div class="card">
+            <h3>Տարածք</h3>
+            <p>Մոտ 29 743 քառ. կմ</p>
+        </div>
+
+        <div class="card">
+            <h3>Ամենաբարձր գագաթ</h3>
+            <p>Արագած՝ 4090 մ</p>
+        </div>
+
+        <div class="card">
+            <h3>Խոշոր լիճ</h3>
+            <p>Սևանա լիճ</p>
+        </div>
+    </div>
+
+    <p style="margin-top:15px; color:#536775; font-size:14px;">
+    Հայաստանը սահմանակից է Վրաստանին, Ադրբեջանին, Իրանին և Թուրքիային։
+    Կլիման հիմնականում ցամաքային է՝ տաք ամառներով և ցուրտ ձմեռներով։
+    </p>
+</div>
+
+<div class="footer">
+    <span>ԱՍԻԱ · ՀԱՅԱՍՏԱՆ</span>
+    <span class="page-number">03 / 03</span>
+</div>
+</section>
+
+</body>
+</html>
