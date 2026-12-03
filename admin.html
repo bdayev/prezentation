@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Մակիչի պրեզենտացիաները</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#11151d;--panel:#1b2230;--line:#303b4e;--gold:#d5b27a;--text:#f3eee5;--muted:#aab4c3;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#283348 0,transparent 35%),var(--bg);color:var(--text);font-family:'Noto Sans Armenian',sans-serif;line-height:1.6}
+.wrap{width:min(1000px,calc(100% - 30px));margin:35px auto 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,36px);margin:0}.sub{color:var(--muted);margin:6px 0 0;font-size:13px}
+.panel{background:rgba(27,34,48,.96);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 15px 45px #0003}
+h2{font-size:18px;margin:0 0 16px;color:var(--gold)}label{display:block;font-size:13px;color:#d5dbe5;margin:14px 0 6px}
+input,textarea{width:100%;background:#111823;border:1px solid #3b475b;border-radius:9px;color:#fff;padding:12px 13px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:260px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}
+button,.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--gold);color:#20180f;font-weight:800;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#303b4e;color:#f4eee4}button.danger{background:#542d35;color:#ffdce0}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.status{font-size:13px;color:var(--muted);margin-top:12px;white-space:pre-wrap}.status.ok{color:#8de0a7}.status.err{color:#ff9999}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{display:block;color:var(--muted)}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted)}.warning{border-left:3px solid #d5b27a;padding:9px 12px;background:#d5b27a12;color:#e8d8bd;font-size:12px;margin-top:13px}
+@media(max-width:600px){.panel{padding:16px}.item{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>Պրեզենտացիաների Admin</h1><p class="sub">Կառավարիր կայքի աշխատանքները՝ առանց գլխավոր էջի կոդը փոխելու։</p></div><a class="btn" href="./" target="_blank">Բացել կայքը ↗</a></div>
+
+ <section class="panel" id="tokenPanel">
+  <h2>GitHub Token</h2>
+  <p class="hint">Առաջին մուտքի ժամանակ տեղադրիր Fine-grained Token-ը։ Այն կհիշվի միայն այս բրաուզերում։</p>
+  <label for="token">GitHub Personal Access Token</label>
+  <input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
+  <div class="row" style="margin-top:13px"><button id="saveToken">Պահպանել և մուտք գործել</button></div>
+  <p class="hint">Token-ի թույլտվություն՝ միայն bdayev/prezentation ռեպոզիտորիի Contents: Read and write։</p>
+  <div class="warning">Մի օգտագործիր այս Admin-ը հանրային կամ ուրիշի սարքում։ Token-ը պահվում է localStorage-ում և հասանելի է այս բրաուզերի օգտագործողին։</div>
+  <div class="status" id="tokenStatus"></div>
+ </section>
+
+ <div id="app" class="hidden">
+  <div class="panel">
+   <div class="top"><h2 id="formTitle">Ավելացնել նոր պրեզենտացիա</h2><button class="secondary" id="logout">Մոռանալ Token-ը</button></div>
+   <label for="title">Վերնագիր</label><input id="title" placeholder="Օրինակ՝ Հայաստանի աշխարհագրություն">
+   <label for="topic">Թեմա / առարկա</label><input id="topic" placeholder="Օրինակ՝ ԱՇԽԱՐՀԱԳՐՈՒԹՅՈՒՆ">
+   <label for="description">Կարճ նկարագրություն</label><input id="description" placeholder="Ինչի մասին է պրեզենտացիան">
+   <label for="html">Ամբողջական HTML կոդը</label><textarea id="html" spellcheck="false" placeholder="<!DOCTYPE html> ..."></textarea>
+   <div class="row" style="margin-top:14px"><button id="save">Պահպանել GitHub-ում</button><button class="secondary" id="reset">Մաքրել դաշտերը</button></div>
+   <div class="status" id="saveStatus"></div>
+  </div>
+  <div class="panel"><h2>Կայքում առկա պրեզենտացիաները</h2><div id="list"><p class="hint">Բեռնվում է...</p></div><div class="status" id="listStatus"></div></div>
+ </div>
+</div>
+<script>
+const OWNER="bdayev",REPO="prezentation",BRANCH="main";
+const TOKEN_KEY="makich_presentation_admin_token_v1";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/";
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem(TOKEN_KEY)||"",items=[],editing=null;
+
+function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type}
+function authHeaders(){return {Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}}
+async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{...authHeaders(),...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||("GitHub API error "+r.status));return data}
+function showApp(){ $("tokenPanel").classList.add("hidden");$("app").classList.remove("hidden");loadList()}
+function showLogin(){ $("tokenPanel").classList.remove("hidden");$("app").classList.add("hidden")}
+async function checkToken(){if(!token){showLogin();return}try{await api("presentations.json?ref="+BRANCH);showApp()}catch(e){token="";localStorage.removeItem(TOKEN_KEY);showLogin();status("tokenStatus","Token-ը չաշխատեց կամ presentations.json-ը հասանելի չէ։ Ստուգիր թույլտվությունները և կրկին մուտքագրիր։","err")}}
+$("saveToken").onclick=async()=>{const t=$("token").value.trim();if(!t){status("tokenStatus","Մուտքագրիր Token-ը։","err");return}token=t;try{await api("presentations.json?ref="+BRANCH);localStorage.setItem(TOKEN_KEY,token);status("tokenStatus","Մուտքը հաջողվեց։","ok");showApp()}catch(e){token="";status("tokenStatus","Չհաջողվեց մուտք գործել․ "+e.message,"err")}};
+$("logout").onclick=()=>{localStorage.removeItem(TOKEN_KEY);token="";$("token").value="";showLogin()};
+async function readManifest(){const f=await api("presentations.json?ref="+BRANCH);const raw=atob(f.content.replace(/\n/g,""));return {items:JSON.parse(decodeURIComponent(escape(raw))),sha:f.sha}}
+async function writeFile(path,content,message){let old=null;try{old=await api(path+"?ref="+BRANCH)}catch(e){if(!String(e.message).includes("Not Found"))throw e}
+const body={message,content:btoa(unescape(encodeURIComponent(content))),branch:BRANCH};if(old)body.sha=old.sha;
+return api(path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+async function saveManifest(){const old=await api("presentations.json?ref="+BRANCH);const content=JSON.stringify(items,null,2);return api("presentations.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Update presentations list",content:btoa(unescape(encodeURIComponent(content))),sha:old.sha,branch:BRANCH})})}
+function slugify(s){return s.toLowerCase().trim().replace(/[ա-ֆև]/g,c=>({ա:"a",բ:"b",գ:"g",դ:"d",ե:"e",զ:"z",է:"e",ը:"y",թ:"t",ժ:"zh",ի:"i",լ:"l",խ:"kh",ծ:"ts",կ:"k",հ:"h",ձ:"dz",ղ:"gh",ճ:"ch",մ:"m",յ:"y",ն:"n",շ:"sh",ո:"o",չ:"ch",պ:"p",ջ:"j",ռ:"rr",ս:"s",վ:"v",տ:"t",ր:"r",ց:"ts",ւ:"u",փ:"p",ք:"q",և:"ev",օ:"o",ֆ:"f"}[c]||"")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)||("presentation-"+Date.now())}
+function resetForm(){editing=null;$("title").value="";$("topic").value="";$("description").value="";$("html").value="";$("formTitle").textContent="Ավելացնել նոր պրեզենտացիա";$("save").textContent="Պահպանել GitHub-ում"}
+$("reset").onclick=resetForm;
+async function loadList(){try{const m=await readManifest();items=m.items.sort((a,b)=>a.order-b.order);renderList()}catch(e){status("listStatus","Չհաջողվեց բեռնել ցանկը․ "+e.message,"err")}}
+function renderList(){const root=$("list");root.innerHTML="";if(!items.length){root.innerHTML='<p class="hint">Դեռ պրեզենտացիա չկա։</p>';return}
+items.forEach(item=>{const div=document.createElement("div");div.className="item";const info=document.createElement("div");info.innerHTML="<strong></strong><small></small>";info.querySelector("strong").textContent=item.title;info.querySelector("small").textContent=item.topic+" · "+item.file;const controls=document.createElement("div");controls.className="row";const edit=document.createElement("button");edit.className="secondary";edit.textContent="Խմբագրել";edit.onclick=()=>editItem(item.id);const del=document.createElement("button");del.className="danger";del.textContent="Հեռացնել ցանկից";del.onclick=()=>deleteItem(item.id);controls.append(edit,del);div.append(info,controls);root.append(div)})}
+async function editItem(id){try{const item=items.find(x=>x.id===id);const f=await api(item.file+"?ref="+BRANCH);const raw=atob(f.content.replace(/\n/g,""));$("title").value=item.title;$("topic").value=item.topic;$("description").value=item.description;$("html").value=decodeURIComponent(escape(raw));editing=id;$("formTitle").textContent="Խմբագրել՝ "+item.title;$("save").textContent="Պահպանել փոփոխությունները";window.scrollTo({top:0,behavior:"smooth"})}catch(e){status("listStatus","Չհաջողվեց բացել HTML-ը․ "+e.message,"err")}}
+async function deleteItem(id){if(!confirm("Հեռացնե՞լ այս պրեզենտացիան գլխավոր էջի ցանկից։ HTML ֆայլը GitHub-ում կմնա։"))return;try{items=items.filter(x=>x.id!==id);await saveManifest();renderList();status("listStatus","Հեռացվեց գլխավոր էջի ցանկից։","ok")}catch(e){status("listStatus","Չհաջողվեց հեռացնել․ "+e.message,"err")}}
+$("save").onclick=async()=>{const title=$("title").value.trim(),topic=$("topic").value.trim(),description=$("description").value.trim(),html=$("html").value.trim();if(!title||!topic||!html){status("saveStatus","Լրացրու վերնագիրը, թեման և HTML կոդը։","err");return}if(!/<!doctype html/i.test(html)){if(!confirm("Կոդում <!DOCTYPE html> չի գտնվել։ Շարունակե՞լ։"))return}
+const btn=$("save");btn.disabled=true;status("saveStatus","Պահպանվում է GitHub-ում...");
+try{let item;if(editing){item=items.find(x=>x.id===editing);item.title=title;item.topic=topic;item.description=description;await writeFile(item.file,html,"Update presentation: "+title)}else{const id=slugify(title);if(items.some(x=>x.id===id))throw new Error("Այս վերնագրով պրեզենտացիա արդեն կա։ Փոխիր վերնագիրը։");const file="presentations/"+id+".html";await writeFile(file,html,"Add presentation: "+title);item={id,title,topic,description,file,order:items.length?Math.max(...items.map(x=>x.order))+1:1};items.push(item)}
+await saveManifest();status("saveStatus","Պահպանվեց։ GitHub Pages-ը թարմանալու համար կարող է պահանջվել 1–3 րոպե։","ok");resetForm();renderList()}catch(e){status("saveStatus","Սխալ․ "+e.message,"err")}finally{btn.disabled=false}};
+checkToken();
+</script>
+</body>
+</html>
