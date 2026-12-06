@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<title>Demo: Hayastan</title>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#1b1030;color:#fff;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6vw}
+  .slide.active{display:flex}
+  h1{font-size:6vw;margin:0 0 2vw;color:#ff9f43}
+  p,li{font-size:2.6vw;line-height:1.5}
+  ul{text-align:left}
+  .hint{position:fixed;bottom:12px;right:16px;opacity:.5;font-size:14px}
+</style>
+</head>
+<body>
+<section class="slide active"><h1>Hayastan</h1><p>Demo prezentacia · ◀ ▶ arrow-nerov</p></section>
+<section class="slide"><h1>Hetaqrqir</h1><ul><li>Yerevan — 2800+ tari</li><li>Sevan lich</li><li>Ararat sar</li></ul></section>
+<section class="slide"><h1>Shnorhakalutyun</h1><p>Avelacru qo .html fayl-@ ev kunenas nor prezentacia</p></section>
+<div class="hint">← → / Space</div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+const go=n=>{i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,k)=>e.classList.toggle('active',k===i));};
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);});
+addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+</script>
+</body>
+</html>
