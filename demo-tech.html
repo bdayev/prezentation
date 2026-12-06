@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<title>Demo: Technology</title>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#e8f4f1;color:#0b3d3a;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6vw}
+  .slide.active{display:flex}
+  h1{font-size:6vw;margin:0 0 2vw}
+  p{font-size:2.6vw}
+  .box{background:#0b3d3a;color:#e8f4f1;border-radius:2vw;padding:2vw 4vw;font-size:3vw}
+</style>
+</head>
+<body>
+<section class="slide active"><h1>Technology</h1><p>Erkrord demo prezentacia</p></section>
+<section class="slide"><h1>HTML = slide</h1><div class="box">&lt;section class="slide"&gt;</div></section>
+<section class="slide"><h1>Verj</h1><p>Gnahatir ays prezentacian verevum ★</p></section>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+const go=n=>{i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,k)=>e.classList.toggle('active',k===i));};
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);});
+addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+</script>
+</body>
+</html>
