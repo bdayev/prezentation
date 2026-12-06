@@ -60,7 +60,38 @@ main{padding:75px 0 95px}.heading{text-align:center;margin-bottom:42px}.heading 
    function render(){[...stars.children].forEach((button,i)=>{button.classList.toggle("selected",i<Number(saved[key]||0));button.setAttribute("aria-pressed",String(i+1===Number(saved[key]||0)))})}
    for(let n=1;n<=5;n++){
     const b=document.createElement("button");b.type="button";b.className="star";b.textContent="★";b.setAttribute("aria-label",n+" աստղ");
-    b.addEventListener("click",()=>{saved[key]=n;try{localStorage.setItem(storageKey,JSON.stringify(saved));status.textContent="Քո գնահատականը պահպանվեց՝ "+n+"/5։"}catch(e){status.textContent="Չհաջողվեց պահպանել գնահատականը այս սարքում։"}render()});
+    b.addEventListener("click",async()=>{
+     if(b.dataset.sending==="1")return;
+     b.dataset.sending="1";[...stars.children].forEach(x=>x.disabled=true);
+     status.textContent="Ուղարկվում է գնահատականը…";
+     const ratedAt=new Date().toLocaleString("hy-AM",{dateStyle:"medium",timeStyle:"short"});
+     try{
+      const mail=await fetch("https://formsubmit.co/ajax/karapetianmak@icloud.com",{
+       method:"POST",
+       headers:{"Content-Type":"application/json","Accept":"application/json"},
+       body:JSON.stringify({
+        name:"Կայքի այցելու",
+        presentation:item.title,
+        rating:n+"/5 աստղ",
+        rated_at:ratedAt,
+        _subject:"Նոր գնահատական՝ "+item.title,
+        _template:"table"
+       })
+      });
+      const result=await mail.json();
+      if(!mail.ok||result.success!=="true")throw new Error(result.message||"Email ուղարկելը չհաջողվեց");
+      saved[key]=n;
+      try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch(e){}
+      status.textContent="Գնահատականն ուղարկվեց։ Շնորհակալություն՝ "+n+"/5։";
+      render();
+     }catch(error){
+      status.textContent="Նամակը չուղարկվեց։ Փորձիր կրկին։";
+      console.error("FormSubmit error:",error);
+     }finally{
+      [...stars.children].forEach(x=>x.disabled=false);
+      delete b.dataset.sending;
+     }
+    });
     stars.appendChild(b);
    }
    if(existing)status.textContent="Քո գնահատականը՝ "+existing+"/5։ Կարող ես փոխել այն։";
