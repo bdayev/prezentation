@@ -94,6 +94,66 @@ function toBase64(file) {
   });
 }
 
+// ---- manifest (presentations.json / presentations.js) ----
+function b64FromText(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function textFromB64(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
+}
+async function getText(path) {
+  try {
+    const r = await gh(`${repoPath()}/contents/${path}?ref=${encodeURIComponent(cfg().branch)}`);
+    return { text: textFromB64(r.content || ''), sha: r.sha };
+  } catch (e) {
+    if (e.status === 404) return { text: null, sha: undefined };
+    throw e;
+  }
+}
+async function putText(path, text, sha, message) {
+  await gh(`${repoPath()}/contents/${path}`, {
+    method: 'PUT',
+    body: JSON.stringify({ message, content: b64FromText(text), branch: cfg().branch, ...(sha ? { sha } : {}) })
+  });
+}
+async function listDir() {
+  try {
+    const items = await gh(`${repoPath()}/contents/${DIR}?ref=${encodeURIComponent(cfg().branch)}`);
+    return items.filter(i => i.type === 'file' && /\.html?$/i.test(i.name)).map(i => i.name);
+  } catch (e) {
+    if (e.status === 404) return [];
+    throw e;
+  }
+}
+async function titleOf(file, name) {
+  try {
+    const m = (await file.text()).slice(0, 8192).match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (m && m[1].trim()) return m[1].trim();
+  } catch {}
+  return name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ');
+}
+async function syncManifest(add, remove) {
+  const dir = await listDir();
+  const cur = await getText('presentations.json');
+  let list = [];
+  try { list = JSON.parse(cur.text || '[]'); } catch {}
+  if (!Array.isArray(list)) list = [];
+  list = list.filter(i => i && dir.includes(i.file) && !remove.includes(i.file) && !add.some(a => a.file === i.file));
+  const now = Date.now();
+  add.forEach((a, k) => list.push({ file: a.file, title: a.title, added: now + k }));
+  dir.forEach(n => {
+    if (!list.some(i => i.file === n)) list.push({ file: n, title: n.replace(/\.html?$/i, '').replace(/[-_]+/g, ' '), added: now });
+  });
+  list.sort((a, b) => b.added - a.added);
+  await putText('presentations.json', JSON.stringify(list, null, 2) + '\n', cur.sha, 'Update presentations list');
+  const curJs = await getText('presentations.js');
+  await putText('presentations.js', 'window.PRESENTATIONS = ' + JSON.stringify(list, null, 2) + ';\n', curJs.sha, 'Update presentations list');
+}
+
 // ---- existing list ----
 async function loadExisting() {
   const ul = $('existing');
@@ -134,6 +194,8 @@ async function removeFile(name, sha) {
       body: JSON.stringify({ message: `Remove ${name}`, sha, branch: cfg().branch })
     });
     log(`Ջնջվեց՝ ${name}`, 'ok');
+    await syncManifest([], [name]);
+    log('Ցանկը թարմացվեց։', 'ok');
     await loadExisting();
   } catch (e) { log(`Սխալ (${name})՝ ${e.message}`, 'err'); }
 }
@@ -196,6 +258,7 @@ $('upload').onclick = async () => {
   $('upload').disabled = true;
   $('log').textContent = '';
   const failed = [];
+  const added = [];
   for (const f of queue) {
     const name = safeName(f.name);
     try {
@@ -212,13 +275,18 @@ $('upload').onclick = async () => {
         })
       });
       log(`${sha ? 'Փոխարինվեց' : 'Ավելացվեց'}՝ ${name}`, 'ok');
+      added.push({ file: name, title: await titleOf(f, name) });
     } catch (e) {
       failed.push(f);
       log(`Սխալ (${name})՝ ${e.message}`, 'err');
     }
   }
+  if (added.length) {
+    try { await syncManifest(added, []); log('Ցանկը թարմացվեց։', 'ok'); }
+    catch (e) { log(`Սխալ (ցանկ)՝ ${e.message}`, 'err'); }
+  }
   queue = failed;
   renderQueue();
-  if (!failed.length) log('Ավարտվեց։ Ցանկը կթարմացվի մի քանի րոպեից (Action + Pages)։', 'ok');
+  if (!failed.length) log('Ավարտվեց։ Կայքը կթարմացվի 1–2 րոպեից։', 'ok');
   try { await loadExisting(); } catch {}
 };
