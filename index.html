@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ներկայացումների կայք</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Ներկայացումների կայք</h1>
+  <p>Դիր .html ֆայլը <code>presentations/</code> պապկայում, և այն կհայտնվի այս էջում։</p>
+</header>
+<div class="wrap bar">
+  <input id="q" placeholder="Որոնել...">
+  <select id="sort">
+    <option value="added">Նորերը առաջինը</option>
+    <option value="avg">Լավագույն գնահատական</option>
+    <option value="count">Ամենաշատ գնահատվածները</option>
+    <option value="title">Ա–Ֆ</option>
+  </select>
+</div>
+<main id="grid" class="wrap grid"></main>
+<script src="presentations.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

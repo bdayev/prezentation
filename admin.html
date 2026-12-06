@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ադմին</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .panel { background:var(--card); border:1px solid #23284a; border-radius:14px; padding:20px; margin-bottom:18px; }
+  .panel h2 { margin:0 0 12px; font-size:1.15rem; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .row label { display:flex; flex-direction:column; gap:6px; font-size:.85rem; color:var(--muted); flex:1; min-width:180px; }
+  .row.inline { align-items:center; }
+  .drop { border:2px dashed #3a4170; border-radius:12px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--accent); color:var(--ink); }
+  .btn.primary { background:var(--accent); color:#0b0d1a; font-weight:600; }
+  .btn.danger { background:#5a2433; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  ul.files { list-style:none; margin:12px 0 0; padding:0; }
+  ul.files li { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid #23284a; }
+  ul.files li span.n { flex:1; word-break:break-all; }
+  #log { font-size:.9rem; color:var(--muted); white-space:pre-wrap; margin-top:10px; }
+  .ok { color:#6be39a; } .err { color:#ff7a8a; }
+  .note { font-size:.85rem; color:var(--muted); line-height:1.5; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Ադմին</h1>
+  <p><a href="./" style="color:var(--accent)">← Գլխավոր էջ</a></p>
+</header>
+<main class="wrap" style="margin-bottom:64px">
+
+  <section class="panel">
+    <h2>1. Կապը GitHub-ի հետ</h2>
+    <div class="row">
+      <label>Owner (GitHub-ի անունը)<input id="owner" placeholder="օրինակ՝ anun"></label>
+      <label>Repo<input id="repo" placeholder="օրինակ՝ nerkayacumner"></label>
+      <label>Branch<input id="branch" value="main"></label>
+    </div>
+    <div class="row">
+      <label>Personal Access Token
+        <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+      </label>
+    </div>
+    <div class="row inline">
+      <label style="flex-direction:row;align-items:center;gap:8px;flex:0">
+        <input id="remember" type="checkbox" style="min-width:0"> Հիշել այս բրաուզերում
+      </label>
+      <button class="btn" id="connect">Ստուգել և բացել ցանկը</button>
+    </div>
+    <p class="note">
+      Token-ը ստեղծիր GitHub → Settings → Developer settings → Fine-grained tokens →
+      միայն այս repo-ի համար, <b>Contents: Read and write</b>։
+      Token-ը ուղարկվում է միայն api.github.com-ին։
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Ավելացրու նոր ներկայացումներ</h2>
+    <div class="drop" id="drop">Քաշիր .html ֆայլերը այստեղ կամ <u>սեղմիր ընտրելու համար</u></div>
+    <input id="picker" type="file" accept=".html,.htm" multiple hidden>
+    <ul class="files" id="queue"></ul>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="upload" disabled>Վերբեռնել GitHub</button>
+    </div>
+    <div id="log"></div>
+    <p class="note">Վերբեռնելուց հետո Action-ը 1–2 րոպեում կթարմացնի ցանկը (presentations.json), հետո Pages-ը կթարմացնի էջը։</p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Արդեն եղած ներկայացումները</h2>
+    <ul class="files" id="existing"><li class="note">Սեղմիր «Ստուգել և բացել ցանկը» 1-ին քայլում։</li></ul>
+  </section>
+</main>
+<script src="assets/admin.js"></script>
+</body>
+</html>
