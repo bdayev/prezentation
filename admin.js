@@ -59,6 +59,7 @@ async function gh(path, opts = {}) {
   const c = cfg();
   const res = await fetch(API + path, {
     ...opts,
+    cache: 'no-store',
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: 'Bearer ' + c.token,
@@ -107,7 +108,7 @@ function textFromB64(b64) {
 }
 async function getText(path) {
   try {
-    const r = await gh(`${repoPath()}/contents/${path}?ref=${encodeURIComponent(cfg().branch)}`);
+    const r = await gh(`${repoPath()}/contents/${path}?ref=${encodeURIComponent(cfg().branch)}&_=${Date.now()}`);
     return { text: textFromB64(r.content || ''), sha: r.sha };
   } catch (e) {
     if (e.status === 404) return { text: null, sha: undefined };
@@ -136,7 +137,7 @@ async function titleOf(file, name) {
   } catch {}
   return name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ');
 }
-async function syncManifest(add, remove) {
+async function syncManifestOnce(add, remove) {
   const dir = await listDir();
   const cur = await getText('presentations.json');
   let list = [];
@@ -152,6 +153,19 @@ async function syncManifest(add, remove) {
   await putText('presentations.json', JSON.stringify(list, null, 2) + '\n', cur.sha, 'Update presentations list');
   const curJs = await getText('presentations.js');
   await putText('presentations.js', 'window.PRESENTATIONS = ' + JSON.stringify(list, null, 2) + ';\n', curJs.sha, 'Update presentations list');
+}
+
+async function syncManifest(add, remove) {
+  let lastErr;
+  for (let i = 0; i < 3; i++) {
+    try { return await syncManifestOnce(add, remove); }
+    catch (e) {
+      lastErr = e;
+      if (e.status !== 409 && e.status !== 422) break;
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+  throw lastErr;
 }
 
 // ---- existing list ----
